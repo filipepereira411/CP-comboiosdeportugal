@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CP - Comboios de Portugal | Protótipo de Portfólio</title>
+    <script src="https://tailwindcss.com"></script>
+    <link href="https://cloudflare.com" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cpGreen: '#008542',
+                        cpDarkGreen: '#006633',
+                        cpLightGreen: '#e6f3ec',
+                        cpGray: '#f4f5f7'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @media print {
+            body * { visibility: hidden; }
+            #ticket-printable, #ticket-printable * { visibility: visible; }
+            #ticket-printable { position: absolute; left: 0; top: 0; width: 100%; }
+            .no-print { display: none !important; }
+        }
+        .seat { transition: all 0.2s; }
+        .seat:hover:not(.occupied) { transform: scale(1.1); }
+    </style>
+</head>
+<body class="bg-cpGray text-gray-800 font-sans flex flex-col min-h-screen">
+
+    <!-- Aviso de Portfólio -->
+    <div class="bg-gray-900 text-gray-300 text-xs text-center py-1.5 px-4">
+        <i class="fas fa-code mr-1 text-cpGreen"></i> Projeto de demonstração para portfólio (UI/UX & Frontend). Não afiliado oficialmente à CP - Comboios de Portugal.
+    </div>
+
+    <!-- Cabeçalho -->
+    <header class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="#" onclick="resetApp()" class="flex items-center gap-3">
+                <div class="bg-cpGreen text-white font-black text-2xl px-3 py-1 rounded tracking-tighter">CP</div>
+                <span class="font-semibold text-gray-700 hidden sm:inline">Comboios de Portugal</span>
+            </a>
+            <nav class="hidden md:flex gap-6 text-sm font-medium text-gray-600">
+                <a href="#" onclick="resetApp()" class="text-cpGreen font-bold">Viajar</a>
+                <a href="#promocoes" class="hover:text-cpGreen transition">Descontos e Vantagens</a>
+                <a href="#info" class="hover:text-cpGreen transition">Informações</a>
+            </nav>
+            <div class="flex items-center gap-4 text-sm">
+                <span class="font-bold text-cpGreen cursor-pointer">PT</span>
+                <span class="text-gray-400">|</span>
+                <span class="text-gray-500 hover:text-gray-800 cursor-pointer">EN</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero & Motor de Pesquisa -->
+    <section class="bg-gradient-to-r from-cpDarkGreen to-cpGreen text-white py-12 px-4">
+        <div class="max-w-5xl mx-auto">
+            <h1 class="text-3xl md:text-4xl font-bold mb-2">Para onde quer viajar hoje?</h1>
+            <p class="text-green-100 mb-8 text-sm md:text-base">Compre o seu bilhete online com antecedência e aproveite descontos até 65%.</p>
+
+            <!-- Formulário de Pesquisa -->
+            <div class="bg-white text-gray-800 p-6 rounded-xl shadow-lg">
+                <form id="search-form" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Origem</label>
+                        <div class="relative">
+                            <i class="fas fa-train absolute left-3 top-3 text-cpGreen"></i>
+                            <select id="origin" class="w-full pl-9 pr-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-cpGreen bg-white text-sm">
+                                <option value="Lisboa - Oriente">Lisboa - Oriente</option>
+                                <option value="Porto - Campanhã">Porto - Campanhã</option>
+                                <option value="Coimbra-B">Coimbra-B</option>
+                                <option value="Faro">Faro</option>
+                                <option value="Braga">Braga</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-1 flex justify-center pb-2">
+                        <button type="button" onclick="swapStations()" title="Trocar estações" class="p-2 rounded-full hover:bg-gray-100 text-cpGreen transition">
+                            <i class="fas fa-exchange-alt"></i>
+                        </button>
+                    </div>
+
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Destino</label>
+                        <div class="relative">
+                            <i class="fas fa-map-marker-alt absolute left-3 top-3 text-cpGreen"></i>
+                            <select id="destination" class="w-full pl-9 pr-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-cpGreen bg-white text-sm">
+                                <option value="Porto - Campanhã" selected>Porto - Campanhã</option>
+                                <option value="Lisboa - Oriente">Lisboa - Oriente</option>
+                                <option value="Faro">Faro</option>
+                                <option value="Coimbra-B">Coimbra-B</option>
+                                <option value="Braga">Braga</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Data de Ida</label>
+                        <input type="date" id="travel-date" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-cpGreen text-sm">
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <button type="submit" class="w-full bg-cpGreen hover:bg-cpDarkGreen text-white font-bold py-2.5 px-4 rounded-lg transition shadow flex items-center justify-center gap-2">
+                            <i class="fas fa-search"></i> Pesquisar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Área Principal Dinâmica -->
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-grow w-full">
+
+        <!-- Passo 1: Página Inicial (Destaques) -->
+        <div id="home-highlights">
+            <h2 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                <span class="w-2 h-6 bg-cpGreen rounded-full inline-block"></span> Destaques e Promoções
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100 hover:shadow-md transition">
+                    <div class="h-36 bg-emerald-800 flex items-center justify-center text-white p-6 text-center">
+                        <div>
+                            <span class="bg-yellow-400 text-gray-900 text-xs font-bold px-2 py-1 rounded uppercase">Promoção</span>
+                            <h3 class="text-xl font-bold mt-2">Compra Antecipada</h3>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <p class="text-sm text-gray-600 mb-4">Viaje em Alfa Pendular e Intercidades com descontos até 65% ao comprar com 8 ou mais dias de antecedência.</p>
+                        <span class="text-cpGreen text-sm font-semibold">Simule na pesquisa acima &uarr;</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100 hover:shadow-md transition">
+                    <div class="h-36 bg-teal-700 flex items-center justify-center text-white p-6 text-center">
+                        <div>
+                            <span class="bg-white text-teal-800 text-xs font-bold px-2 py-1 rounded uppercase">Passe</span>
+                            <h3 class="text-xl font-bold mt-2">Passe Ferroviário Verde</h3>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <p class="text-sm text-gray-600 mb-4">Viaje por todo o país nos comboios Regionais, Intercidades e Urbanos com um único passe mensal.</p>
+                        <span class="text-cpGreen text-sm font-semibold">Saiba mais &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100 hover:shadow-md transition">
+                    <div class="h-36 bg-slate-800 flex items-center justify-center text-white p-6 text-center">
+                        <div>
+                            <span class="bg-cpGreen text-white text-xs font-bold px-2 py-1 rounded uppercase">Conforto</span>
+                            <h3 class="text-xl font-bold mt-2">Classe Conforto AP</h3>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <p class="text-sm text-gray-600 mb-4">Wi-Fi gratuito, tomadas elétricas, jornal digital e serviço de bar incluído na sua viagem.</p>
+                        <span class="text-cpGreen text-sm font-semibold">Experimente &rarr;</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Passo 2: Resultados da Pesquisa -->
+        <div id="results-section" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800" id="route-title">Lisboa - Oriente &rarr; Porto - Campanhã</h2>
